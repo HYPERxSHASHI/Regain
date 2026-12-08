@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="forest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>REGAIN — Board Focus &amp; Shield Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       TYPOGRAPHY SYSTEM: Sailors + Proxima Nova Condensed + Berthold
+       ===================================================================== */
+    :root {
+      --font-display: 'Sailors', 'Proxima Nova Condensed', 'Barlow Condensed', 'Syne', sans-serif;
+      --font-condensed: 'Proxima Nova Condensed', 'Barlow Condensed', sans-serif;
+      --font-body: 'Berthold Akzidenz-Grotesk', 'Berthold', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease-butter: 750ms cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Strict 6-Shade Botanical Palette Tokens */
+      --c-abyss: #051F20;
+      --c-evergreen: #0B2B26;
+      --c-forest: #163832;
+      --c-emerald: #235347;
+      --c-sage: #8EB69B;
+      --c-mint: #DAF1DE;
+    }
+
+    /* DARK THEME: DEEP FOREST */
+    :root,
+    [data-theme="forest"] {
+      --bg-base: #051F20;
+      --bg-elevated: #0B2B26;
+      --bg-subtle: #163832;
+      --bg-glass: rgba(11, 43, 38, 0.78);
+      --text-primary: #DAF1DE;
+      --text-muted: #8EB69B;
+      --border-hairline: rgba(142, 182, 155, 0.18);
+      --border-strong: rgba(142, 182, 155, 0.36);
+      --accent-primary: #235347;
+      --accent-highlight: #8EB69B;
+      --btn-primary-bg: #DAF1DE;
+      --btn-primary-text: #051F20;
+      --btn-secondary-bg: #163832;
+      --btn-secondary-text: #DAF1DE;
+      --ring-track: #163832;
+      --ring-progress: #8EB69B;
+      --pill-soft: rgba(142, 182, 155, 0.12);
+      --shadow-card: 0 12px 32px -12px rgba(5, 31, 32, 0.75);
+    }
+
+    /* LIGHT THEME: MINT MIST */
+    [data-theme="mint"] {
+      --bg-base: #DAF1DE;
+      --bg-elevated: #eff9f1;
+      --bg-subtle: #c6e3cc;
+      --bg-glass: rgba(239, 249, 241, 0.84);
+      --text-primary: #051F20;
+      --text-muted: #235347;
+      --border-hairline: rgba(35, 83, 71, 0.18);
+      --border-strong: rgba(22, 56, 50, 0.34);
+      --accent-primary: #235347;
+      --accent-highlight: #163832;
+      --btn-primary-bg: #051F20;
+      --btn-primary-text: #DAF1DE;
+      --btn-secondary-bg: #c6e3cc;
+      --btn-secondary-text: #051F20;
+      --ring-track: #c6e3cc;
+      --ring-progress: #235347;
+      --pill-soft: rgba(35, 83, 71, 0.1);
+      --shadow-card: 0 12px 32px -14px rgba(5, 31, 32, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overscroll-behavior: none;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Butter-Smooth Theme Transition across all themed surfaces */
+    html, body, header, nav, main, section, aside, div, button, input, select, textarea, span, p, h1, h2, h3, svg, circle, path {
+      transition:
+        background-color var(--ease-butter),
+        color var(--ease-butter),
+        border-color var(--ease-butter),
+        fill var(--ease-butter),
+        stroke var(--ease-butter),
+        box-shadow var(--ease-butter),
+        backdrop-filter var(--ease-butter);
+    }
+
+    /* Subtle radial veil for buttery theme cross-fade */
+    #themeVeil {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0;
+      background: radial-gradient(circle at 85% 0%, var(--accent-highlight), transparent 70%);
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #themeVeil.active {
+      opacity: 0.16;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    .font-condensed {
+      font-family: var(--font-condensed);
+      letter-spacing: 0.04em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surface-card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .glass-bar {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-color: var(--border-hairline);
+    }
+
+    .btn-primary {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: 1px solid transparent;
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+    .btn-primary:active {
+      transform: scale(0.975);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-hairline);
+    }
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background-color: var(--pill-soft);
+    }
+
+    .nav-pill {
+      color: var(--text-muted);
+      border-radius: 9999px;
+      padding: 0.4rem 0.95rem;
+    }
+    .nav-pill:hover {
+      color: var(--text-primary);
+    }
+    .nav-pill.active {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Mobile bottom nav active indicator */
+    .mob-tab {
+      color: var(--text-muted);
+    }
+    .mob-tab.active {
+      color: var(--text-primary);
+    }
+    .mob-tab.active .mob-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .mob-dot {
+      opacity: 0;
+      transform: scale(0.4);
+      background-color: var(--accent-highlight);
+      transition: opacity 250ms ease, transform 250ms ease;
+    }
+
+    /* Theme Toggle Pill */
+    .theme-switch-track {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+    .theme-switch-thumb {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--ease-butter), color var(--ease-butter);
+    }
+    [data-theme="mint"] .theme-switch-thumb {
+      transform: translateX(100%);
+    }
+
+    /* Breathing Circle Animation for Regain Shield Intervention */
+    @keyframes regainBreathe {
+      0%, 100% {
+        transform: scale(0.88);
+        box-shadow: 0 0 0 0 rgba(142, 182, 155, 0.35);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 28px rgba(142, 182, 155, 0);
+      }
+    }
+    .breathe-orb {
+      animation: regainBreathe 4.6s ease-in-out infinite;
+    }
+
+    /* Timer SVG Ring smooth stroke transition */
+    #timerRingProgress {
+      transition: stroke-dashoffset 0.6s linear, stroke var(--ease-butter);
+    }
+
+    /* Hold Progress Bar */
+    #holdProgressFill {
+      transition: width 40ms linear;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    /* Safe-area bottom padding on mobile */
+    .pb-mobile-nav {
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      .pb-mobile-nav {
+        padding-bottom: 3rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Butter-smooth radial theme transition veil -->
+  <div id="themeVeil" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ULTRA-MINIMAL TOP NAVBAR (NO SOUND ICON, NO DOWNLOAD BUTTON)          -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 border-b glass-bar">
+    <div class="mx-auto flex h-14 sm:h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-7 w-7 items-center justify-center rounded-lg" style="background-color: var(--accent-primary); color: #DAF1DE;">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z" />
+          </svg>
+        </div>
+        <span class="font-display text-2xl font-bold uppercase tracking-wide">REGAIN</span>
+        <span id="liveLockBadge" class="hidden items-center gap-1.5 rounded-full px-2.5 py-0.5 font-condensed text-[11px] font-semibold uppercase" style="background-color: var(--pill-soft); color: var(--accent-highlight);">
+          <span class="h-1.5 w-1.5 animate-pulse rounded-full" style="background-color: var(--accent-highlight);"></span>
+          <span id="liveLockBadgeText">SHIELD ON</span>
+        </span>
+      </div>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="hidden md:flex items-center gap-1.5 font-condensed text-sm font-semibold uppercase" aria-label="Main navigation">
+        <button data-view="focus" class="nav-pill active">Focus</button>
+        <button data-view="lectures" class="nav-pill">Lectures</button>
+        <button data-view="ai" class="nav-pill">AI Coach</button>
+        <button data-view="insights" class="nav-pill">Insights</button>
+      </nav>
+
+      <!-- Butter-Smooth Forest / Mint Palette Switcher -->
+      <button
+        id="themeToggleBtn"
+        type="button"
+        aria-label="Switch Deep Forest and Mint Mist theme"
+        class="theme-switch-track relative flex h-8 w-[124px] items-center rounded-full p-0.5 font-condensed text-[11px] font-semibold uppercase tracking-wider"
+      >
+        <span class="theme-switch-thumb absolute left-0.5 top-0.5 h-[26px] w-[59px] rounded-full shadow-sm"></span>
+        <span class="relative z-10 flex w-1/2 items-center justify-center" id="labelForest">Forest</span>
+        <span class="relative z-10 flex w-1/2 items-center justify-center" id="labelMint">Mint</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- APPROVED APP PASS BANNER (Legitimate Allowed-App Switch)              -->
+  <!-- ===================================================================== -->
+  <div id="approvedPassBanner" class="hidden border-b px-4 py-2.5" style="background-color: var(--bg-subtle); border-color: var(--border-hairline);">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="h-2 w-2 animate-pulse rounded-full" style="background-color: var(--accent-highlight);"></span>
+        <span>
+          Allowed Pass active: <strong id="approvedPassAppName">Notes</strong> — Shield paused while you study there.
+        </span>
+      </div>
+      <button id="returnFromPassBtn" class="btn-primary rounded-full px-3.5 py-1 font-condensed text-xs font-semibold uppercase">
+        I'm Back · Re-Arm Shield
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                -->
+  <!-- ===================================================================== -->
+  <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 sm:px-6 sm:pt-10 pb-mobile-nav">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: FOCUS (REGAIN HERO WORKSPACE)                               -->
+    <!-- =================================================================== -->
+    <section id="view-focus" class="view-section flex flex-1 flex-col items-center">
+      <!-- Regain Companion Strip -->
+      <div class="mb-6 flex w-full max-w-2xl flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <div class="surface-card flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs">
+          <span class="font-condensed uppercase text-[11px]" style="color: var(--text-muted);">Focus Score</span>
+          <span id="heroFocusScore" class="font-display text-base font-bold tabular-nums">100%</span>
+        </div>
+        <div class="surface-card flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs">
+          <span class="font-condensed uppercase text-[11px]" style="color: var(--text-muted);">Streak</span>
+          <span id="heroStreak" class="font-display text-base font-bold tabular-nums">1d</span>
+        </div>
+        <div class="surface-card flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs">
+          <span class="font-condensed uppercase text-[11px]" style="color: var(--text-muted);">Time Saved</span>
+          <span id="heroTimeSaved" class="font-display text-base font-bold tabular-nums">0m</span>
+        </div>
+      </div>
+
+      <!-- Subject Selector & AI Nudge -->
+      <div class="mb-5 flex flex-col items-center gap-2.5 text-center">
+        <button id="focusSubjectCycleBtn" class="surface-card inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-condensed text-sm font-semibold uppercase tracking-wider hover:opacity-85">
+          <span class="h-2 w-2 rounded-full" style="background-color: var(--accent-highlight);"></span>
+          <span id="focusSubjectName">Physics</span>
+          <span style="color: var(--text-muted);">▾</span>
+        </button>
+
+        <button id="focusAiChip" class="inline-flex max-w-[92vw] sm:max-w-md items-center gap-2 rounded-full px-3.5 py-1 text-xs" style="background-color: var(--pill-soft); color: var(--text-muted);">
+          <span class="font-condensed font-bold uppercase text-[11px]" style="color: var(--text-primary);">AI Coach</span>
+          <span id="focusAiChipText" class="truncate">Suggested next: Physics</span>
+        </button>
+      </div>
+
+      <!-- Centered Circular SVG Progress Timer Ring -->
+      <div class="relative my-2 flex items-center justify-center">
+        <svg class="h-[250px] w-[250px] sm:h-[296px] sm:w-[296px] -rotate-90" viewBox="0 0 260 260">
+          <circle
+            cx="130" cy="130" r="116"
+            fill="none"
+            stroke="var(--ring-track)"
+            stroke-width="7"
+          />
+          <circle
+            id="timerRingProgress"
+            cx="130" cy="130" r="116"
+            fill="none"
+            stroke="var(--ring-progress)"
+            stroke-width="7"
+            stroke-linecap="round"
+            stroke-dasharray="728.85"
+            stroke-dashoffset="0"
+          />
+        </svg>
+
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+          <div id="mainTimerDisplay" class="font-display text-[64px] sm:text-[78px] font-bold leading-none tabular-nums">
+            45:00
+          </div>
+          <p id="focusStatusCaption" class="mt-2.5 max-w-[180px] text-[11px] leading-snug" style="color: var(--text-muted);">
+            Tap Start Focus to configure your Regain Shield
+          </p>
+        </div>
+      </div>
+
+      <!-- Preset Duration Pills (Standby only) -->
+      <div id="standbyDurationBar" class="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" data-dur="25" class="hero-dur-btn btn-ghost rounded-full px-3.5 py-1.5 font-condensed text-xs font-semibold uppercase">25m</button>
+        <button type="button" data-dur="45" class="hero-dur-btn btn-primary rounded-full px-3.5 py-1.5 font-condensed text-xs font-semibold uppercase">45m</button>
+        <button type="button" data-dur="60" class="hero-dur-btn btn-ghost rounded-full px-3.5 py-1.5 font-condensed text-xs font-semibold uppercase">60m</button>
+        <button type="button" data-dur="90" class="hero-dur-btn btn-ghost rounded-full px-3.5 py-1.5 font-condensed text-xs font-semibold uppercase">90m</button>
+      </div>
+
+      <!-- Standby Primary CTA -->
+      <div id="focusStandbyControls" class="mt-7 flex items-center justify-center">
+        <button id="openStartModalBtn" class="btn-primary inline-flex items-center gap-2.5 rounded-full px-10 py-3.5 font-condensed text-base font-bold uppercase tracking-wider shadow-lg">
+          <span>Start Focus</span>
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Active Session Controls + Regain Shield Strip -->
+      <div id="focusActiveControls" class="mt-6 hidden w-full max-w-2xl flex-col items-center gap-5">
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="pauseResumeBtn" class="btn-ghost rounded-full px-5 py-2 font-condensed text-xs font-semibold uppercase">
+            Pause
+          </button>
+          <button id="openLecturesQuickBtn" class="btn-ghost rounded-full px-5 py-2 font-condensed text-xs font-semibold uppercase">
+            YT Lectures
+          </button>
+          <button id="endSessionBtn" class="btn-ghost rounded-full px-5 py-2 font-condensed text-xs font-semibold uppercase" style="border-color: var(--border-strong); color: var(--text-primary);">
+            End Session
+          </button>
+        </div>
+
+        <!-- Regain Shield Strip: Allowed Apps + Interactive Blocked Apps -->
+        <div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+          <!-- Allowed Study Apps -->
+          <div class="surface-card rounded-2xl p-4">
+            <div class="mb-2.5 flex items-center justify-between">
+              <span class="font-condensed text-xs font-semibold uppercase" style="color: var(--text-muted);">Allowed Study Apps</span>
+              <span class="text-[10px]" style="color: var(--text-muted);">Tap for Pass</span>
+            </div>
+            <div id="activeAllowedAppsBar" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Blocked Distraction Apps (Interactive Impulse Shield) -->
+          <div class="surface-card rounded-2xl p-4">
+            <div class="mb-2.5 flex items-center justify-between">
+              <span class="font-condensed text-xs font-semibold uppercase" style="color: var(--text-muted);">Blocked by Shield</span>
+              <span class="text-[10px]" style="color: var(--text-muted);">Impulse Guard</span>
+            </div>
+            <div id="activeBlockedAppsBar" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Mobile & Desktop Protection Active Indicator -->
+        <p class="text-center text-[11px]" style="color: var(--text-muted);">
+          Touch swipe guard, shortcut lock &amp; app-switch sentinel active.
+        </p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: LECTURES (DISTRACTION-FREE YOUTUBE FETCHER + HISTORY)       -->
+    <!-- =================================================================== -->
+    <section id="view-lectures" class="view-section hidden space-y-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold uppercase">Study Lectures</h1>
+          <p class="mt-1 text-xs" style="color: var(--text-muted);">
+            Zero Shorts, zero recommendations. Paste any YouTube link and study inside the shield.
+          </p>
+        </div>
+
+        <form id="addVideoForm" class="flex w-full max-w-xl flex-col gap-2 sm:flex-row">
+          <input
+            id="ytUrlInput"
+            type="text"
+            required
+            placeholder="Paste YouTube link (watch, youtu.be, shorts, live)..."
+            class="surface-card flex-1 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
+            style="color: var(--text-primary);"
+          />
+          <select id="ytSubjectSelect" class="surface-card rounded-xl px-3 py-2.5 text-xs focus:outline-none" style="color: var(--text-primary);">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="English">English</option>
+          </select>
+          <button id="fetchVideoBtn" type="submit" class="btn-primary shrink-0 rounded-xl px-5 py-2.5 font-condensed text-xs font-bold uppercase tracking-wider">
+            Fetch &amp; Add
+          </button>
+        </form>
+      </div>
+
+      <!-- Distraction-Free 16:9 Player + Quick Notes -->
+      <div id="lecturePlayerCard" class="surface-card hidden overflow-hidden rounded-2xl">
+        <div class="aspect-video w-full bg-black">
+          <iframe
+            id="ytIframePlayer"
+            class="h-full w-full border-0"
+            src="about:blank"
+            title="Distraction-Free Study Lecture"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="currentVideoSubjectBadge" class="rounded-full px-2.5 py-0.5 font-condensed text-[11px] font-semibold uppercase" style="background-color: var(--pill-soft); color: var(--text-primary);">
+                  PHYSICS
+                </span>
+                <span id="currentVideoStatusBadge" class="rounded-full px-2.5 py-0.5 font-condensed text-[11px] font-semibold uppercase" style="background-color: var(--bg-subtle); color: var(--text-muted);">
+                  WATCHING
+                </span>
+                <span id="currentVideoDate" class="text-[11px]" style="color: var(--text-muted);"></span>
+              </div>
+              <h2 id="currentVideoTitle" class="mt-1.5 text-sm sm:text-base font-semibold leading-snug">
+                Select a lecture
+              </h2>
+            </div>
+            <button id="toggleVideoCompleteBtn" class="btn-primary rounded-xl px-4 py-2 font-condensed text-xs font-bold uppercase tracking-wider">
+              Mark Completed
+            </button>
+          </div>
+
+          <!-- Quick Lecture Notes -->
+          <div>
+            <label for="lectureNotesInput" class="mb-1.5 block font-condensed text-[11px] font-semibold uppercase" style="color: var(--text-muted);">
+              Quick Lecture Notes (Auto-Saved)
+            </label>
+            <textarea
+              id="lectureNotesInput"
+              rows="2"
+              placeholder="Write key formulas, timestamps, or board exam points..."
+              class="surface-subtle w-full rounded-xl p-3 text-xs focus:outline-none"
+              style="color: var(--text-primary);"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persistent Lecture History -->
+      <div>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-condensed text-sm font-bold uppercase tracking-wider">Lecture History</h2>
+          <div class="flex items-center gap-1 rounded-xl p-1 surface-subtle font-condensed text-xs font-semibold uppercase">
+            <button data-vfilter="all" class="vfilter-btn rounded-lg px-3 py-1">All</button>
+            <button data-vfilter="watching" class="vfilter-btn rounded-lg px-3 py-1">Watching</button>
+            <button data-vfilter="completed" class="vfilter-btn rounded-lg px-3 py-1">Completed</button>
+          </div>
+        </div>
+        <div id="videoHistoryGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: AI COACH (CBSE BOARD SUBJECT ADVISOR + Q&A)                 -->
+    <!-- =================================================================== -->
+    <section id="view-ai" class="view-section hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold uppercase">AI Study Coach</h1>
+          <p class="mt-1 text-xs" style="color: var(--text-muted);">
+            Smart priority engine factoring confidence, recency, study minutes, time of day, and your energy.
+          </p>
+        </div>
+
+        <!-- Current Energy Selector -->
+        <div class="flex items-center gap-1.5 rounded-full p-1 surface-card font-condensed text-xs font-semibold uppercase">
+          <span class="px-2.5 text-[11px]" style="color: var(--text-muted);">Energy:</span>
+          <button data-energy="low" class="energy-btn rounded-full px-3 py-1">Low</button>
+          <button data-energy="medium" class="energy-btn rounded-full px-3 py-1">Med</button>
+          <button data-energy="high" class="energy-btn rounded-full px-3 py-1">High</button>
+        </div>
+      </div>
+
+      <!-- Study This Next Card -->
+      <div class="surface-card rounded-2xl p-6 sm:p-7">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-xl">
+            <span class="font-condensed text-xs font-semibold uppercase tracking-widest" style="color: var(--text-muted);">
+              Study This Next
+            </span>
+            <h2 id="aiPrimarySubject" class="font-display mt-1 text-4xl sm:text-5xl font-bold uppercase">
+              Physics
+            </h2>
+            <p id="aiPrimaryReason" class="mt-2.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-muted);"></p>
+            <div id="aiMicroGoal" class="mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs surface-subtle">
+              <span class="font-condensed font-bold uppercase text-[11px]">Micro-Goal:</span>
+              <span id="aiMicroGoalText">Solve 5 numericals + 1 derivation</span>
+            </div>
+          </div>
+          <span id="aiConfidenceTag" class="surface-subtle rounded-full px-3.5 py-1.5 font-condensed text-xs font-bold uppercase tabular-nums">
+            95% MATCH
+          </span>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2.5">
+          <button id="aiStartFocusBtn" class="btn-primary rounded-full px-6 py-2.5 font-condensed text-xs font-bold uppercase tracking-wider">
+            Start Focus on This Subject →
+          </button>
+          <button id="aiNextAltBtn" class="btn-ghost rounded-full px-4 py-2.5 font-condensed text-xs font-semibold uppercase">
+            Next Suggestion
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Interactive Coach Q&A -->
+      <div class="surface-card rounded-2xl p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-condensed text-sm font-bold uppercase tracking-wider">Ask Your Coach</h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="qa-chip btn-ghost rounded-full px-2.5 py-1 text-[11px]">I feel distracted</button>
+            <button type="button" class="qa-chip btn-ghost rounded-full px-2.5 py-1 text-[11px]">What should I revise tonight?</button>
+            <button type="button" class="qa-chip btn-ghost rounded-full px-2.5 py-1 text-[11px]">Physics vs CS?</button>
+            <button type="button" class="qa-chip btn-ghost rounded-full px-2.5 py-1 text-[11px]">Make a 2-hour plan</button>
+          </div>
+        </div>
+        <form id="aiQaForm" class="flex gap-2">
+          <input
+            id="aiQaInput"
+            type="text"
+            placeholder="Ask anything about your board prep..."
+            class="surface-subtle flex-1 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none"
+            style="color: var(--text-primary);"
+          />
+          <button type="submit" class="btn-primary rounded-xl px-4 py-2.5 font-condensed text-xs font-bold uppercase">
+            Ask
+          </button>
+        </form>
+        <div id="aiQaReply" class="hidden rounded-xl p-3.5 text-xs leading-relaxed surface-subtle"></div>
+      </div>
+
+      <!-- Board Subjects & Confidence Manager -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-condensed text-sm font-bold uppercase tracking-wider">Subjects &amp; Confidence</h2>
+          <button id="toggleAddSubFormBtn" class="btn-ghost rounded-lg px-3 py-1.5 font-condensed text-xs font-semibold uppercase">
+            + Add Subject
+          </button>
+        </div>
+
+        <form id="addSubjectForm" class="surface-card hidden rounded-2xl p-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <input id="subNameInput" type="text" required placeholder="Subject (e.g. Biology)" class="surface-subtle rounded-xl px-3 py-2 text-xs focus:outline-none sm:col-span-2" style="color: var(--text-primary);" />
+            <select id="subConfInput" class="surface-subtle rounded-xl px-3 py-2 text-xs focus:outline-none" style="color: var(--text-primary);">
+              <option value="1">Confidence: 1 (Weak)</option>
+              <option value="2" selected>Confidence: 2 (Low)</option>
+              <option value="3">Confidence: 3 (Moderate)</option>
+              <option value="4">Confidence: 4 (Good)</option>
+              <option value="5">Confidence: 5 (Strong)</option>
+            </select>
+            <input id="subSylInput" type="number" min="0" max="100" value="40" placeholder="Syllabus %" class="surface-subtle rounded-xl px-3 py-2 text-xs focus:outline-none" style="color: var(--text-primary);" />
+          </div>
+          <div class="mt-3 flex justify-end gap-2">
+            <button type="button" id="cancelSubFormBtn" class="btn-ghost rounded-lg px-3 py-1.5 text-xs">Cancel</button>
+            <button type="submit" class="btn-primary rounded-lg px-4 py-1.5 font-condensed text-xs font-bold uppercase">Save</button>
+          </div>
+        </form>
+
+        <div id="subjectsGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: INSIGHTS (REGAIN SCREEN-TIME & SHIELD ANALYTICS)            -->
+    <!-- =================================================================== -->
+    <section id="view-insights" class="view-section hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold uppercase">Shield Insights</h1>
+          <p class="mt-1 text-xs" style="color: var(--text-muted);">
+            Your daily focus discipline, blocked app impulses, and mobile touch attempts caught.
+          </p>
+        </div>
+        <button id="resetTodayBtn" class="btn-ghost rounded-lg px-3 py-1.5 font-condensed text-xs font-semibold uppercase">
+          Reset Data
+        </button>
+      </div>
+
+      <!-- 5 Regain Metric Cards -->
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div class="surface-card rounded-2xl p-4">
+          <div class="font-condensed text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Total Focus Time</div>
+          <div id="statFocusedTime" class="font-display mt-1.5 text-2xl sm:text-3xl font-bold tabular-nums">00h 00m</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4">
+          <div class="font-condensed text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Apps &amp; Gestures Blocked</div>
+          <div id="statBlockedTotal" class="font-display mt-1.5 text-2xl sm:text-3xl font-bold tabular-nums">0</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4">
+          <div class="font-condensed text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Mobile Touch Caught</div>
+          <div id="statMobileTouch" class="font-display mt-1.5 text-2xl sm:text-3xl font-bold tabular-nums">0</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4">
+          <div class="font-condensed text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Focus Score</div>
+          <div id="statFocusScore" class="font-display mt-1.5 text-2xl sm:text-3xl font-bold tabular-nums">100%</div>
+        </div>
+        <div class="surface-card col-span-2 sm:col-span-1 rounded-2xl p-4">
+          <div class="font-condensed text-[11px] font-semibold uppercase" style="color: var(--text-muted);">Time Saved</div>
+          <div id="statTimeSaved" class="font-display mt-1.5 text-2xl sm:text-3xl font-bold tabular-nums">0m</div>
+        </div>
+      </div>
+
+      <!-- Subject Distribution + Live Shield Activity Log -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="surface-card rounded-2xl p-5">
+          <h2 class="mb-4 font-condensed text-sm font-bold uppercase tracking-wider">Subject Study Time</h2>
+          <div id="insightsSubjectBars" class="space-y-3.5"></div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-5">
+          <h2 class="mb-4 font-condensed text-sm font-bold uppercase tracking-wider">Shield Activity Log</h2>
+          <div id="insightsLogList" class="max-h-64 space-y-2 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE FLOATING BOTTOM NAVIGATION BAR (<= 768px)                      -->
+  <!-- ===================================================================== -->
+  <nav
+    class="fixed bottom-0 left-0 right-0 z-30 border-t glass-bar md:hidden"
+    style="padding-bottom: env(safe-area-inset-bottom, 0px);"
+    aria-label="Mobile navigation"
+  >
+    <div class="mx-auto grid h-16 max-w-md grid-cols-4 items-center px-2">
+      <button data-view="focus" class="mob-tab active flex flex-col items-center justify-center gap-1 py-1">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" d="M12 7v5l3 2" />
+        </svg>
+        <span class="font-condensed text-[10px] font-semibold uppercase">Focus</span>
+        <span class="mob-dot h-1 w-1 rounded-full"></span>
+      </button>
+      <button data-view="lectures" class="mob-tab flex flex-col items-center justify-center gap-1 py-1">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <polygon points="5 3 19 12 5 21 5 3" stroke-linejoin="round" />
+        </svg>
+        <span class="font-condensed text-[10px] font-semibold uppercase">Lectures</span>
+        <span class="mob-dot h-1 w-1 rounded-full"></span>
+      </button>
+      <button data-view="ai" class="mob-tab flex flex-col items-center justify-center gap-1 py-1">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364l-2.121 2.121M7.757 16.243l-2.121 2.121m12.728 0l-2.121-2.121M7.757 7.757L5.636 5.636" />
+        </svg>
+        <span class="font-condensed text-[10px] font-semibold uppercase">AI Coach</span>
+        <span class="mob-dot h-1 w-1 rounded-full"></span>
+      </button>
+      <button data-view="insights" class="mob-tab flex flex-col items-center justify-center gap-1 py-1">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16V9m5 7V5m5 7v-4" />
+        </svg>
+        <span class="font-condensed text-[10px] font-semibold uppercase">Insights</span>
+        <span class="mob-dot h-1 w-1 rounded-full"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- PRE-START MODAL: ALLOWED APPS, BLOCKED APPS & PROTECTION MODE         -->
+  <!-- ===================================================================== -->
+  <div id="preStartModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto">
+    <div class="surface-card my-auto w-full max-w-lg rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase">Configure Focus Shield</h2>
+          <p class="mt-0.5 text-xs" style="color: var(--text-muted);">
+            Choose allowed study tools and blocked distractions before locking in.
+          </p>
+        </div>
+        <button id="closePreStartModalBtn" class="btn-ghost flex h-8 w-8 items-center justify-center rounded-lg text-sm">✕</button>
+      </div>
+
+      <!-- Allowed Study Apps -->
+      <div class="mt-5">
+        <label class="mb-2 block font-condensed text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+          Allowed Study Apps
+        </label>
+        <div id="modalAppsList" class="grid grid-cols-2 gap-2"></div>
+        <div class="mt-2.5 flex items-center gap-2">
+          <input id="customAppInput" type="text" placeholder="+ Add custom app (e.g. Notion, Anki)" class="surface-subtle flex-1 rounded-xl px-3 py-2 text-xs focus:outline-none" style="color: var(--text-primary);" />
+          <button id="addCustomAppBtn" type="button" class="btn-ghost rounded-xl px-3.5 py-2 font-condensed text-xs font-semibold uppercase">Add</button>
+        </div>
+      </div>
+
+      <!-- Blocked Distraction Apps -->
+      <div class="mt-5">
+        <label class="mb-2 block font-condensed text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+          Blocked Distraction Apps (Shielded)
+        </label>
+        <div id="modalBlockedList" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Protection Mode + Custom Duration -->
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-2 block font-condensed text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+            Protection Mode
+          </label>
+          <div class="flex flex-col gap-1.5">
+            <button type="button" data-mode="strict" class="mode-btn btn-primary rounded-xl px-3 py-2 text-left text-xs font-semibold">
+              Strict Lockdown · Siren + Fullscreen
+            </button>
+            <button type="button" data-mode="mindful" class="mode-btn btn-ghost rounded-xl px-3 py-2 text-left text-xs">
+              Mindful Regain · Breathing Shield
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-2 block font-condensed text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+            Custom Minutes (Optional)
+          </label>
+          <input id="customDurInput" type="number" min="5" max="240" placeholder="Default: 45m" class="surface-subtle w-full rounded-xl px-3 py-2 text-xs focus:outline-none" style="color: var(--text-primary);" />
+          <label class="mt-3 flex cursor-pointer items-center gap-2 text-xs" style="color: var(--text-muted);">
+            <input id="modalAudioCheckbox" type="checkbox" checked class="accent-[#235347]" />
+            <span>Enable audio alerts &amp; chime</span>
+          </label>
+        </div>
+      </div>
+
+      <button id="enterLockdownBtn" class="btn-primary mt-6 w-full rounded-full py-3.5 font-condensed text-sm font-bold uppercase tracking-widest">
+        Activate Shield &amp; Start Focus
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- REGAIN FULLSCREEN SHIELD INTERVENTION OVERLAY                         -->
+  <!-- ===================================================================== -->
+  <div id="shieldInterventionOverlay" class="fixed inset-0 hidden flex-col items-center justify-center p-6 text-center backdrop-blur-xl" style="z-index: 99999; background-color: rgba(5, 31, 32, 0.94); color: #DAF1DE;">
+    <!-- Calming Animated Breathing Orb -->
+    <div class="breathe-orb mb-6 flex h-24 w-24 items-center justify-center rounded-full" style="background-color: #163832; border: 1.5px solid #8EB69B; color: #DAF1DE;">
+      <svg class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z" />
+      </svg>
+    </div>
+
+    <div id="shieldTriggerTag" class="font-condensed text-xs font-bold uppercase tracking-[0.22em]" style="color: #8EB69B;">
+      REGAIN SHIELD INTERVENTION
+    </div>
+
+    <h2 class="font-display mt-2 text-4xl sm:text-5xl font-bold uppercase">
+      Take a breath. Stay locked in.
+    </h2>
+
+    <p id="breachReasonText" class="mt-3 max-w-md text-xs sm:text-sm leading-relaxed" style="color: #8EB69B;">
+      App-switch or swipe gesture detected during active study.
+    </p>
+
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-2 font-condensed text-xs uppercase">
+      <span class="rounded-full px-3.5 py-1" style="background-color: #163832; color: #DAF1DE;">
+        Subject: <strong id="shieldSubjectReminder">Physics</strong>
+      </span>
+      <span class="rounded-full px-3.5 py-1" style="background-color: #163832; color: #8EB69B;">
+        Blocked Today: <strong id="breachOverlayCount" style="color: #DAF1DE;">1</strong>
+      </span>
+    </div>
+
+    <!-- Action Controls: Resist Urge (+5m Saved) & Hold 3s to Return -->
+    <div class="mt-8 flex w-full max-w-xs flex-col gap-3">
+      <button id="resistUrgeBtn" class="w-full rounded-full py-3.5 font-condensed text-sm font-bold uppercase tracking-wider" style="background-color: #DAF1DE; color: #051F20;">
+        Resist Urge (+5m Saved)
+      </button>
+
+      <button
+        id="holdToUnlockBtn"
+        class="relative w-full overflow-hidden rounded-full py-3.5 font-condensed text-xs font-bold uppercase tracking-wider select-none"
+        style="background-color: #0B2B26; border: 1px solid #235347; color: #DAF1DE;"
+      >
+        <div id="holdProgressFill" class="pointer-events-none absolute inset-y-0 left-0 w-0" style="background-color: #235347;"></div>
+        <span id="holdBtnLabel" class="relative z-10">Hold 3s to Return to Focus</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 md:bottom-5 right-5 z-50 translate-y-3 opacity-0 transition-all duration-300">
+    <div id="toastText" class="surface-card rounded-xl px-4 py-2.5 text-xs font-medium shadow-xl">
+      Saved
+    </div>
+  </div>
+
+  <script>
+    /**
+     * REGAIN — Board Exam Focus & Shield Workspace
+     * Single-file, 100% client-side, responsive for Mobile, Tablet & Desktop.
+     */
+    const STORAGE_KEY = 'regain_board_focus_v3';
+
+    function todayKey() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    const DEFAULT_STATE = {
+      theme: 'forest', // 'forest' | 'mint'
+      soundEnabled: true,
+      protectionMode: 'strict', // 'strict' | 'mindful'
+      energyLevel: 'medium', // 'low' | 'medium' | 'high'
+      selectedSubjectId: 'sub-phy',
+      aiAltIndex: 0,
+      customApps: ['In-App Lectures', 'NCERT / PDFs', 'Notes', 'VS Code', 'Calculator'],
+      selectedAllowedApps: ['In-App Lectures', 'NCERT / PDFs'],
+      blockedApps: ['Instagram Reels', 'Snapchat', 'YouTube Shorts', 'WhatsApp', 'Games'],
+      selectedBlockedApps: ['Instagram Reels', 'Snapchat', 'YouTube Shorts', 'WhatsApp', 'Games'],
+      selectedDurationMin: 45,
+      subjects: [
+        { id: 'sub-phy', name: 'Physics', confidence: 2, syllabus: 45, minutesToday: 0, lastStudied: Date.now() - 86400000 * 2 },
+        { id: 'sub-chem', name: 'Chemistry', confidence: 3, syllabus: 55, minutesToday: 0, lastStudied: Date.now() - 86400000 * 1.2 },
+        { id: 'sub-cs', name: 'Computer Science', confidence: 4, syllabus: 70, minutesToday: 0, lastStudied: Date.now() - 86400000 * 0.8 },
+        { id: 'sub-math', name: 'Mathematics', confidence: 2, syllabus: 50, minutesToday: 0, lastStudied: Date.now() - 86400000 * 1.8 },
+        { id: 'sub-eng', name: 'English', confidence: 4, syllabus: 80, minutesToday: 0, lastStudied: Date.now() - 86400000 * 3 },
+      ],
+      videos: [],
+      currentVideoId: null,
+      videoFilter: 'all',
+      statsDate: todayKey(),
+      streakDays: 1,
+      focusedSecondsToday: 0,
+      sessionsCompletedToday: 0,
+      blockedAttemptsToday: 0,
+      mobileTouchCaughtToday: 0,
+      timeSavedMinutesToday: 0,
+      logs: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const today = todayKey();
+        if (parsed.statsDate !== today) {
+          parsed.statsDate = today;
+          parsed.streakDays = (parsed.streakDays || 0) + 1;
+          parsed.focusedSecondsToday = 0;
+          parsed.sessionsCompletedToday = 0;
+          parsed.blockedAttemptsToday = 0;
+          parsed.mobileTouchCaughtToday = 0;
+          parsed.timeSavedMinutesToday = 0;
+          parsed.logs = [];
+          parsed.subjects = (parsed.subjects || []).map(s => ({ ...s, minutesToday: 0 }));
+        }
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // RUNTIME STATE & AUDIO / HAPTICS
+    // =========================================================================
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 116; // 728.85
+    let isLocked = false;
+    let isPaused = false;
+    let isBreached = false;
+    let approvedPassApp = null;
+    let sessionDurationSec = (state.selectedDurationMin || 45) * 60;
+    let remainingSec = sessionDurationSec;
+    let focusTickInterval = null;
+    let wakeLockSentinel = null;
+
+    let audioCtx = null;
+    let sirenInterval = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playAlertTone(isMindful) {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isMindful ? 'sine' : 'sawtooth';
+        osc.frequency.setValueAtTime(isMindful ? 440 : 680, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isMindful ? 330 : 390, audioCtx.currentTime + 0.34);
+        gain.gain.setValueAtTime(isMindful ? 0.14 : 0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.38);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    function startAlertLoop() {
+      const isMindful = state.protectionMode === 'mindful';
+      playAlertTone(isMindful);
+      if (!isMindful && !sirenInterval) {
+        sirenInterval = setInterval(() => playAlertTone(false), 1100);
+      }
+    }
+
+    function stopAlertLoop() {
+      if (sirenInterval) {
+        clearInterval(sirenInterval);
+        sirenInterval = null;
+      }
+    }
+
+    function playCompletionChime() {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.14);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.14);
+          osc.stop(audioCtx.currentTime + i * 0.14 + 0.6);
+        });
+      } catch (e) {}
+    }
+
+    function triggerHaptics() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatHM(sec) {
+      const totalM = Math.floor(sec / 60);
+      const h = Math.floor(totalM / 60);
+      const m = totalM % 60;
+      return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+    }
+
+    function computeFocusScore() {
+      const penalty = Math.min(45, state.blockedAttemptsToday * 4);
+      const bonus = Math.min(20, state.sessionsCompletedToday * 5);
+      return Math.max(40, Math.min(100, 100 - penalty + bonus));
+    }
+
+    function addLog(type, message) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.logs.unshift({ time, type, message });
+      if (state.logs.length > 50) state.logs.pop();
+      saveState();
+      renderInsights();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('translate-y-3', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-3', 'opacity-0');
+      }, 2600);
+    }
+
+    function getSelectedSubject() {
+      return state.subjects.find(s => s.id === state.selectedSubjectId) || state.subjects[0];
+    }
+
+    // =========================================================================
+    // NAVIGATION & BUTTER-SMOOTH THEME SWITCH
+    // =========================================================================
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill, .mob-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+    }
+
+    function applyTheme(animate = false) {
+      if (animate) {
+        const veil = document.getElementById('themeVeil');
+        veil.classList.add('active');
+        setTimeout(() => veil.classList.remove('active'), 360);
+      }
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const isForest = state.theme === 'forest';
+      document.getElementById('labelForest').style.color = isForest ? '#051F20' : 'var(--text-muted)';
+      document.getElementById('labelMint').style.color = isForest ? 'var(--text-muted)' : '#DAF1DE';
+    }
+
+    // =========================================================================
+    // LOCKDOWN, WAKE LOCK, KEYBOARD LOCK & MOBILE TOUCH TRACKING
+    // =========================================================================
+    async function engageDeviceShield() {
+      try {
+        if (state.protectionMode === 'strict' && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (e) {}
+
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+
+      try {
+        if (navigator.keyboard && navigator.keyboard.lock) {
+          await navigator.keyboard.lock(['Escape', 'Tab', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight']);
+        }
+      } catch (e) {}
+    }
+
+    function releaseDeviceShield() {
+      try {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+      try {
+        if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
+      } catch (e) {}
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      } catch (e) {}
+    }
+
+    function startLockdownSession() {
+      initAudio();
+      const customMin = parseInt(document.getElementById('customDurInput').value, 10);
+      const mins = customMin >= 5 && customMin <= 240 ? customMin : state.selectedDurationMin;
+      state.selectedDurationMin = mins;
+      state.soundEnabled = document.getElementById('modalAudioCheckbox').checked;
+
+      sessionDurationSec = mins * 60;
+      remainingSec = sessionDurationSec;
+      isLocked = true;
+      isPaused = false;
+      isBreached = false;
+      approvedPassApp = null;
+
+      closePreStartModal();
+      engageDeviceShield();
+
+      const sub = getSelectedSubject();
+      addLog('session', `Started ${mins}m ${state.protectionMode} focus on ${sub ? sub.name : 'Study'}`);
+
+      if (!focusTickInterval) {
+        focusTickInterval = setInterval(tickFocusTimer, 1000);
+      }
+      renderFocusView();
+      saveState();
+    }
+
+    function updateTimerRing() {
+      const progress = sessionDurationSec > 0 ? remainingSec / sessionDurationSec : 1;
+      const offset = RING_CIRCUMFERENCE * (1 - progress);
+      document.getElementById('timerRingProgress').style.strokeDashoffset = offset.toFixed(2);
+    }
+
+    function tickFocusTimer() {
+      if (!isLocked || isPaused || isBreached) return;
+
+      if (remainingSec > 0) {
+        remainingSec -= 1;
+        state.focusedSecondsToday += 1;
+
+        const elapsed = sessionDurationSec - remainingSec;
+        if (elapsed > 0 && elapsed % 60 === 0) {
+          const sub = getSelectedSubject();
+          if (sub) {
+            sub.minutesToday = (sub.minutesToday || 0) + 1;
+            sub.lastStudied = Date.now();
+          }
+          saveState();
+          renderInsights();
+        }
+
+        document.getElementById('mainTimerDisplay').textContent = formatMMSS(remainingSec);
+        updateTimerRing();
+        document.title = `${formatMMSS(remainingSec)} — REGAIN`;
+      } else {
+        completeFocusSession();
+      }
+    }
+
+    function completeFocusSession() {
+      clearInterval(focusTickInterval);
+      focusTickInterval = null;
+      isLocked = false;
+      isPaused = false;
+      approvedPassApp = null;
+      releaseDeviceShield();
+
+      state.sessionsCompletedToday += 1;
+      state.timeSavedMinutesToday += Math.round(state.selectedDurationMin * 0.35);
+      const sub = getSelectedSubject();
+      if (sub) {
+        sub.lastStudied = Date.now();
+        sub.syllabus = Math.min(100, (sub.syllabus || 0) + 2);
+      }
+
+      addLog('session', `Completed ${state.selectedDurationMin}m focus (${sub ? sub.name : 'Study'})`);
+      playCompletionChime();
+      remainingSec = sessionDurationSec;
+      document.title = 'REGAIN — Board Focus & Shield Workspace';
+      document.getElementById('approvedPassBanner').classList.add('hidden');
+      saveState();
+      renderAll();
+      showToast('Focus session completed. Streak protected.');
+    }
+
+    function endFocusSessionEarly() {
+      clearInterval(focusTickInterval);
+      focusTickInterval = null;
+      isLocked = false;
+      isPaused = false;
+      isBreached = false;
+      approvedPassApp = null;
+      stopAlertLoop();
+      releaseDeviceShield();
+
+      remainingSec = sessionDurationSec;
+      document.title = 'REGAIN — Board Focus & Shield Workspace';
+      document.getElementById('approvedPassBanner').classList.add('hidden');
+      addLog('info', 'Focus shield ended manually.');
+      saveState();
+      renderFocusView();
+    }
+
+    function triggerShieldIntervention(reason, { isMobileTouch = false, tag = 'REGAIN SHIELD INTERVENTION' } = {}) {
+      if (!isLocked || isPaused || isBreached || approvedPassApp) return;
+
+      isBreached = true;
+      state.blockedAttemptsToday += 1;
+      if (isMobileTouch) state.mobileTouchCaughtToday += 1;
+
+      addLog('shield', `${reason}`);
+      saveState();
+
+      const sub = getSelectedSubject();
+      document.getElementById('shieldTriggerTag').textContent = tag;
+      document.getElementById('breachReasonText').textContent = reason;
+      document.getElementById('shieldSubjectReminder').textContent = sub ? sub.name : 'Board Prep';
+      document.getElementById('breachOverlayCount').textContent = state.blockedAttemptsToday;
+
+      const overlay = document.getElementById('shieldInterventionOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      triggerHaptics();
+      startAlertLoop();
+      renderInsights();
+      renderHeroStats();
+    }
+
+    // Desktop shortcut & trackpad interception
+    window.addEventListener('keydown', (e) => {
+      if (!isLocked || isPaused || approvedPassApp) return;
+      const key = e.key.toLowerCase();
+      const blockedCtrl = (e.ctrlKey || e.metaKey) && ['t', 'w', 'n', 'r', 'l', 'tab'].includes(key);
+      const blockedFn = ['f5', 'f11', 'escape'].includes(key);
+      const blockedAlt = e.altKey && ['arrowleft', 'arrowright', 'tab'].includes(key);
+
+      if (blockedCtrl || blockedFn || blockedAlt) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerShieldIntervention(`Shortcut Attempt (${e.key.toUpperCase()}) blocked during focus.`, {
+          tag: 'SHORTCUT INTERCEPTED'
+        });
+      }
+    }, { capture: true });
+
+    window.addEventListener('wheel', (e) => {
+      if (!isLocked || isPaused || approvedPassApp || isBreached) return;
+      if (e.ctrlKey || Math.abs(e.deltaX) > 95) {
+        triggerShieldIntervention('Trackpad Multi-Finger Swipe Gesture intercepted.', {
+          tag: 'GESTURE BLOCKED'
+        });
+      }
+    }, { passive: true });
+
+    window.addEventListener('contextmenu', (e) => {
+      if (isLocked) e.preventDefault();
+    });
+
+    // OS App-Switch / Minimize / Tab-Switch detection
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isLocked && !isPaused && !approvedPassApp) {
+        triggerShieldIntervention('App Switch Breach — Tab hidden or app minimized.', {
+          tag: 'APP SWITCH CAUGHT'
+        });
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (isLocked && !isPaused && !approvedPassApp) {
+        triggerShieldIntervention('App Switch Breach — Attempted to leave workspace.', {
+          tag: 'APP SWITCH CAUGHT'
+        });
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (document.activeElement && document.activeElement.id === 'ytIframePlayer') return;
+        if (isLocked && !isPaused && !approvedPassApp) {
+          triggerShieldIntervention('App Switch Breach — Window focus lost (Alt+Tab / OS Switcher).', {
+            tag: 'FOCUS LOST'
+          });
+        }
+      }, 140);
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && isLocked && state.protectionMode === 'strict' && !isPaused && !approvedPassApp && !isBreached) {
+        triggerShieldIntervention('Exited Fullscreen Lockdown without authorization.', {
+          tag: 'FULLSCREEN EXIT'
+        });
+      }
+    });
+
+    // =========================================================================
+    // MOBILE TOUCH & ESCAPE GESTURE TRACKING (REGAIN-STYLE)
+    // =========================================================================
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchActive = false;
+
+    window.addEventListener('touchstart', (e) => {
+      if (!isLocked || isPaused || isBreached || approvedPassApp) return;
+      if (e.touches.length >= 2) {
+        triggerShieldIntervention(`Multi-Finger Swipe (${e.touches.length} fingers) — App-switch gesture blocked.`, {
+          isMobileTouch: true,
+          tag: 'MOBILE GESTURE BLOCKED'
+        });
+        return;
+      }
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      touchActive = true;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!touchActive || !isLocked || isPaused || isBreached || approvedPassApp) return;
+      if (e.touches.length >= 2) {
+        touchActive = false;
+        triggerShieldIntervention(`Multi-Finger Swipe (${e.touches.length} fingers) — App-switch gesture blocked.`, {
+          isMobileTouch: true,
+          tag: 'MOBILE GESTURE BLOCKED'
+        });
+        return;
+      }
+
+      const t = e.touches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+
+      // 1. Bottom-edge upward swipe (Home / Recent Apps switcher)
+      if (touchStartY >= vh - 55 && dy < -35) {
+        touchActive = false;
+        triggerShieldIntervention('Mobile Home-Swipe Attempt — Recent Apps / Home gesture caught.', {
+          isMobileTouch: true,
+          tag: 'HOME SWIPE BLOCKED'
+        });
+        return;
+      }
+
+      // 2. Top-edge downward swipe (Notification shade pull-down)
+      if (touchStartY <= 45 && dy > 35) {
+        touchActive = false;
+        triggerShieldIntervention('Notification Pull Blocked — Stay away from Snap/Insta alerts.', {
+          isMobileTouch: true,
+          tag: 'NOTIFICATION PULL BLOCKED'
+        });
+        return;
+      }
+
+      // 3. Side-edge back / app-switch swipe
+      if ((touchStartX <= 25 && dx > 35) || (touchStartX >= vw - 25 && dx < -35)) {
+        touchActive = false;
+        triggerShieldIntervention('Side-Edge Swipe Attempt — Back / App-switch gesture blocked.', {
+          isMobileTouch: true,
+          tag: 'EDGE SWIPE BLOCKED'
+        });
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => { touchActive = false; }, { passive: true });
+    window.addEventListener('touchcancel', () => {
+      if (touchActive && isLocked && !isPaused && !isBreached && !approvedPassApp) {
+        touchActive = false;
+        triggerShieldIntervention('Mobile OS Gesture Interrupted Touch — App-switch attempt caught.', {
+          isMobileTouch: true,
+          tag: 'MOBILE TOUCH CAUGHT'
+        });
+      }
+    }, { passive: true });
+
+    // Hold 3s to Return & Resist Urge (+5m Saved)
+    let holdTimer = null;
+    let holdStart = 0;
+    const HOLD_DURATION_MS = 3000;
+
+    function startHoldUnlock() {
+      if (!isBreached) return;
+      holdStart = Date.now();
+      const fill = document.getElementById('holdProgressFill');
+      const label = document.getElementById('holdBtnLabel');
+
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        const elapsed = Date.now() - holdStart;
+        const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+        fill.style.width = `${pct}%`;
+        const rem = Math.max(0, (HOLD_DURATION_MS - elapsed) / 1000).toFixed(1);
+        label.textContent = pct >= 100 ? 'Returning...' : `Hold ${rem}s to Return`;
+
+        if (elapsed >= HOLD_DURATION_MS) {
+          clearInterval(holdTimer);
+          holdTimer = null;
+          resolveIntervention(false);
+        }
+      }, 40);
+    }
+
+    function cancelHoldUnlock() {
+      if (holdTimer) {
+        clearInterval(holdTimer);
+        holdTimer = null;
+      }
+      document.getElementById('holdProgressFill').style.width = '0%';
+      document.getElementById('holdBtnLabel').textContent = 'Hold 3s to Return to Focus';
+    }
+
+    function resolveIntervention(resistedUrge) {
+      stopAlertLoop();
+      isBreached = false;
+      const overlay = document.getElementById('shieldInterventionOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      cancelHoldUnlock();
+
+      if (resistedUrge) {
+        state.timeSavedMinutesToday += 5;
+        addLog('saved', 'Resisted urge — +5m saved and returned to study.');
+        saveState();
+        renderHeroStats();
+        renderInsights();
+        showToast('+5m Saved! Back to focus.');
+      } else {
+        showToast('Shield re-armed. Stay locked in.');
+      }
+      engageDeviceShield();
+    }
+
+    // =========================================================================
+    // PRE-START MODAL & ALLOWED / BLOCKED APPS
+    // =========================================================================
+    function openPreStartModal() {
+      document.getElementById('modalAudioCheckbox').checked = state.soundEnabled;
+      renderModalApps();
+      renderModalBlocked();
+      updateModeButtons();
+      const modal = document.getElementById('preStartModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePreStartModal() {
+      const modal = document.getElementById('preStartModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderModalApps() {
+      document.getElementById('modalAppsList').innerHTML = state.customApps.map(app => {
+        const checked = state.selectedAllowedApps.includes(app);
+        return `
+          <button
+            type="button"
+            onclick="toggleAllowedApp('${app.replace(/'/g, "\\'")}')"
+            class="flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs ${checked ? 'btn-primary font-semibold' : 'surface-subtle'}"
+          >
+            <span class="truncate">${app}</span>
+            <span class="ml-2 text-[10px]">${checked ? '✓' : '+'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderModalBlocked() {
+      document.getElementById('modalBlockedList').innerHTML = state.blockedApps.map(app => {
+        const blocked = state.selectedBlockedApps.includes(app);
+        return `
+          <button
+            type="button"
+            onclick="toggleBlockedApp('${app.replace(/'/g, "\\'")}')"
+            class="flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs ${blocked ? 'surface-subtle font-semibold' : 'btn-ghost'}"
+            style="${blocked ? 'border-color: var(--accent-highlight);' : ''}"
+          >
+            <span class="truncate">${app}</span>
+            <span class="ml-2 font-condensed text-[10px] uppercase">${blocked ? 'SHIELD' : 'OFF'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateModeButtons() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.protectionMode;
+        btn.className = `mode-btn ${active ? 'btn-primary font-semibold' : 'btn-ghost'} rounded-xl px-3 py-2 text-left text-xs`;
+      });
+    }
+
+    window.toggleAllowedApp = function(appName) {
+      if (state.selectedAllowedApps.includes(appName)) {
+        state.selectedAllowedApps = state.selectedAllowedApps.filter(a => a !== appName);
+      } else {
+        state.selectedAllowedApps.push(appName);
+      }
+      saveState();
+      renderModalApps();
+    };
+
+    window.toggleBlockedApp = function(appName) {
+      if (state.selectedBlockedApps.includes(appName)) {
+        state.selectedBlockedApps = state.selectedBlockedApps.filter(a => a !== appName);
+      } else {
+        state.selectedBlockedApps.push(appName);
+      }
+      saveState();
+      renderModalBlocked();
+    };
+
+    window.activateAllowedAppPass = function(appName) {
+      if (appName === 'In-App Lectures') {
+        switchView('lectures');
+        return;
+      }
+      approvedPassApp = appName;
+      document.getElementById('approvedPassAppName').textContent = appName;
+      document.getElementById('approvedPassBanner').classList.remove('hidden');
+      addLog('info', `Approved switch to ${appName}`);
+      showToast(`Pass active for ${appName}. Switch safely.`);
+    };
+
+    window.triggerBlockedAppImpulse = function(appName) {
+      triggerShieldIntervention(`${appName} is blocked during Focus. Take a breath and protect your streak.`, {
+        tag: `${appName.toUpperCase()} BLOCKED`
+      });
+    };
+
+    function returnFromApprovedPass() {
+      if (!approvedPassApp) return;
+      const prev = approvedPassApp;
+      approvedPassApp = null;
+      document.getElementById('approvedPassBanner').classList.add('hidden');
+      engageDeviceShield();
+      addLog('info', `Returned from ${prev}. Shield re-armed.`);
+      showToast('Shield re-armed.');
+    }
+
+    // =========================================================================
+    // YOUTUBE LECTURES FETCHER & HISTORY
+    // =========================================================================
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
+        /^([A-Za-z0-9_-]{11})$/
+      ];
+      for (const p of patterns) {
+        const m = url.trim().match(p);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    async function handleAddYouTubeVideo(e) {
+      e.preventDefault();
+      const input = document.getElementById('ytUrlInput');
+      const subjectTag = document.getElementById('ytSubjectSelect').value;
+      const videoId = extractYouTubeId(input.value.trim());
+
+      if (!videoId) {
+        showToast('Please paste a valid YouTube link.');
+        return;
+      }
+
+      const btn = document.getElementById('fetchVideoBtn');
+      btn.textContent = 'Fetching...';
+      btn.disabled = true;
+
+      let title = `${subjectTag} Lecture (${videoId})`;
+      let thumbnail = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+
+      try {
+        const canonical = `https://www.youtube.com/watch?v=${videoId}`;
+        const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(canonical)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.title) title = data.title;
+          if (data.thumbnail_url) thumbnail = data.thumbnail_url;
+        }
+      } catch (err) {}
+
+      const existing = state.videos.find(v => v.id === videoId);
+      if (existing) {
+        state.currentVideoId = existing.id;
+        showToast('Loaded from your Lecture History.');
+      } else {
+        state.videos.unshift({
+          id: videoId,
+          title,
+          subject: subjectTag,
+          thumbnail,
+          notes: '',
+          completed: false,
+          addedAt: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+          completedAt: null
+        });
+        state.currentVideoId = videoId;
+        addLog('lecture', `Added lecture: ${title}`);
+        showToast('Lecture added distraction-free.');
+      }
+
+      input.value = '';
+      btn.textContent = 'Fetch & Add';
+      btn.disabled = false;
+      saveState();
+      renderLectures();
+    }
+
+    window.playVideoById = function(vidId) {
+      state.currentVideoId = vidId;
+      saveState();
+      renderLectures();
+      document.getElementById('lecturePlayerCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.deleteVideoById = function(vidId) {
+      state.videos = state.videos.filter(v => v.id !== vidId);
+      if (state.currentVideoId === vidId) {
+        state.currentVideoId = state.videos.length ? state.videos[0].id : null;
+      }
+      saveState();
+      renderLectures();
+    };
+
+    function toggleCurrentVideoComplete() {
+      const vid = state.videos.find(v => v.id === state.currentVideoId);
+      if (!vid) return;
+      vid.completed = !vid.completed;
+      vid.completedAt = vid.completed ? new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }) : null;
+      if (vid.completed) addLog('lecture', `Completed lecture: ${vid.title}`);
+      saveState();
+      renderLectures();
+      showToast(vid.completed ? 'Marked Completed.' : 'Marked Watching.');
+    }
+
+    function renderLectures() {
+      const playerCard = document.getElementById('lecturePlayerCard');
+      const iframe = document.getElementById('ytIframePlayer');
+      const currentVid = state.videos.find(v => v.id === state.currentVideoId);
+
+      if (currentVid) {
+        playerCard.classList.remove('hidden');
+        const targetSrc = `https://www.youtube-nocookie.com/embed/${currentVid.id}?rel=0&modestbranding=1`;
+        if (iframe.src !== targetSrc) iframe.src = targetSrc;
+
+        document.getElementById('currentVideoSubjectBadge').textContent = (currentVid.subject || 'Study').toUpperCase();
+        document.getElementById('currentVideoTitle').textContent = currentVid.title;
+        document.getElementById('currentVideoDate').textContent = currentVid.completed
+          ? `Completed ${currentVid.completedAt || ''}`
+          : `Added ${currentVid.addedAt}`;
+        document.getElementById('currentVideoStatusBadge').textContent = currentVid.completed ? 'COMPLETED' : 'WATCHING';
+        document.getElementById('toggleVideoCompleteBtn').textContent = currentVid.completed ? 'Mark Watching' : 'Mark Completed';
+        document.getElementById('lectureNotesInput').value = currentVid.notes || '';
+      } else {
+        playerCard.classList.add('hidden');
+        iframe.src = 'about:blank';
+      }
+
+      document.querySelectorAll('.vfilter-btn').forEach(btn => {
+        const active = btn.dataset.vfilter === state.videoFilter;
+        btn.style.backgroundColor = active ? 'var(--bg-elevated)' : 'transparent';
+        btn.style.color = active ? 'var(--text-primary)' : 'var(--text-muted)';
+      });
+
+      const filtered = state.videos.filter(v => {
+        if (state.videoFilter === 'completed') return v.completed;
+        if (state.videoFilter === 'watching') return !v.completed;
+        return true;
+      });
+
+      const grid = document.getElementById('videoHistoryGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="surface-card col-span-full rounded-2xl p-8 text-center text-xs" style="color: var(--text-muted);">
+            No lectures saved yet. Paste a YouTube link above to start studying distraction-free.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(v => `
+        <div class="surface-card group flex flex-col overflow-hidden rounded-2xl">
+          <button onclick="playVideoById('${v.id}')" class="relative aspect-video w-full overflow-hidden bg-black text-left">
+            <img src="${v.thumbnail}" alt="" class="h-full w-full object-cover opacity-90 transition group-hover:scale-105" onerror="this.style.display='none'" />
+            <span class="absolute top-2 left-2 rounded-full px-2.5 py-0.5 font-condensed text-[10px] font-bold uppercase" style="background-color: rgba(5,31,32,0.85); color: #DAF1DE;">
+              ${v.subject || 'Study'}
+            </span>
+            <span class="absolute bottom-2 right-2 rounded-full px-2.5 py-0.5 font-condensed text-[10px] font-bold uppercase" style="background-color: rgba(5,31,32,0.85); color: ${v.completed ? '#8EB69B' : '#DAF1DE'};">
+              ${v.completed ? 'Completed' : 'Watching'}
+            </span>
+          </button>
+          <div class="flex flex-1 flex-col justify-between p-3.5">
+            <button onclick="playVideoById('${v.id}')" class="line-clamp-2 text-left text-xs font-semibold leading-snug hover:underline">
+              ${v.title}
+            </button>
+            <div class="mt-3 flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
+              <span>${v.completed ? 'Done ' + (v.completedAt || '') : 'Added ' + v.addedAt}</span>
+              <div class="flex items-center gap-3">
+                <button onclick="playVideoById('${v.id}')" class="font-condensed font-bold uppercase" style="color: var(--text-primary);">Resume</button>
+                <button onclick="deleteVideoById('${v.id}')" class="hover:underline">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // AI STUDY COACH & Q&A
+    // =========================================================================
+    const MICRO_GOALS = {
+      'Physics': 'Solve 5 board numericals + revise 2 key derivations',
+      'Chemistry': 'Revise 1 named-reaction sheet + 10 NCERT back questions',
+      'Computer Science': 'Trace 3 Python/SQL output questions + 1 file-handling program',
+      'Mathematics': 'Solve 6 PYQ problems without peeking at solutions',
+      'English': 'Revise 1 Flamingo chapter summary + 1 formal writing format'
+    };
+
+    function computeAiRanking() {
+      const hour = new Date().getHours();
+      const isPeak = (hour >= 6 && hour <= 12) || (hour >= 17 && hour <= 21);
+      const now = Date.now();
+
+      return state.subjects.map(sub => {
+        const weakness = (6 - (sub.confidence || 3)) * 11;
+        const syllabusGap = Math.max(0, 100 - (sub.syllabus || 0)) * 0.22;
+        const hoursSince = Math.max(0, (now - (sub.lastStudied || now)) / 3600000);
+        const recency = Math.min(20, hoursSince * 0.5);
+        let energyBoost = 5;
+        if (state.energyLevel === 'high' && sub.confidence <= 2) energyBoost = 14;
+        if (state.energyLevel === 'low' && sub.confidence >= 4) energyBoost = 14;
+        const timeBoost = isPeak && sub.confidence <= 3 ? 8 : 4;
+        const fatigue = Math.min(18, (sub.minutesToday || 0) * 0.15);
+
+        const score = Math.min(99, Math.max(66, Math.round(weakness + syllabusGap + recency + energyBoost + timeBoost - fatigue)));
+        const reasons = [];
+        if (sub.confidence <= 2) reasons.push(`low confidence (${sub.confidence}/5)`);
+        if (100 - sub.syllabus >= 40) reasons.push(`${100 - sub.syllabus}% syllabus pending`);
+        if (hoursSince >= 24) reasons.push(`not studied in ${Math.round(hoursSince / 24)}d`);
+        if (state.energyLevel === 'high' && sub.confidence <= 2) reasons.push(`ideal for your high energy`);
+        if (state.energyLevel === 'low' && sub.confidence >= 4) reasons.push(`lighter win for low energy`);
+
+        return {
+          subject: sub,
+          score,
+          reasonText: reasons.length
+            ? `Prioritized because of ${reasons.slice(0, 3).join(', ')}. Focusing here gives the strongest board score lift.`
+            : `Balanced next subject to keep your daily CBSE revision streak steady.`,
+          microGoal: MICRO_GOALS[sub.name] || `Complete 1 focused 45m NCERT revision block on ${sub.name}`,
+          shortChip: `${sub.name} — ${reasons[0] || 'balanced next pick'}`
+        };
+      }).sort((a, b) => b.score - a.score);
+    }
+
+    function answerCoachQuestion(query) {
+      const q = query.toLowerCase();
+      const ranked = computeAiRanking();
+      const top = ranked[0]?.subject?.name || 'Physics';
+      const second = ranked[1]?.subject?.name || 'Mathematics';
+
+      if (q.includes('distract') || q.includes('reel') || q.includes('phone') || q.includes('focus')) {
+        return `You've blocked ${state.blockedAttemptsToday} distraction attempts today and saved ${state.timeSavedMinutesToday}m. Switch to a short 25-minute Strict Lockdown on ${top} right now—once you pass minute 5, the urge to check Reels drops sharply.`;
+      }
+      if (q.includes('tonight') || q.includes('night') || q.includes('revise')) {
+        return `Tonight's best pick is ${top} (45m) followed by light NCERT reading in English or Chemistry formulas. Avoid heavy new chapters right before sleep so retention stays high.`;
+      }
+      if (q.includes('physics') && q.includes('cs')) {
+        const phy = state.subjects.find(s => s.name.toLowerCase().includes('physics'));
+        const cs = state.subjects.find(s => s.name.toLowerCase().includes('computer'));
+        const pick = (phy?.confidence || 3) <= (cs?.confidence || 3) ? 'Physics' : 'Computer Science';
+        return `Go with ${pick} first—it currently has the wider gap (Physics conf: ${phy?.confidence || 2}/5, CS conf: ${cs?.confidence || 4}/5). Do 45m of ${pick}, take a 10m water break, then switch.`;
+      }
+      if (q.includes('2-hour') || q.includes('2 hour') || q.includes('plan')) {
+        return `2-Hour Board Sprint: [0:00–0:45] ${top} (${MICRO_GOALS[top] || 'core concepts'}) → [0:45–0:55] Break (no phone) → [0:55–1:40] ${second} practice questions → [1:40–2:00] Quick active recall summary.`;
+      }
+      return `Based on your tracked data (${formatHM(state.focusedSecondsToday)} focused today), your highest-leverage next move is a 45-minute shielded block on ${top}.`;
+    }
+
+    function renderAiGuide() {
+      const ranked = computeAiRanking();
+      if (!ranked.length) return;
+      const pick = ranked[state.aiAltIndex % ranked.length];
+
+      document.getElementById('aiPrimarySubject').textContent = pick.subject.name;
+      document.getElementById('aiPrimaryReason').textContent = pick.reasonText;
+      document.getElementById('aiMicroGoalText').textContent = pick.microGoal;
+      document.getElementById('aiConfidenceTag').textContent = `${pick.score}% MATCH`;
+      document.getElementById('aiStartFocusBtn').dataset.subId = pick.subject.id;
+      document.getElementById('focusAiChipText').textContent = `Next: ${pick.shortChip}`;
+
+      document.querySelectorAll('.energy-btn').forEach(btn => {
+        const active = btn.dataset.energy === state.energyLevel;
+        btn.className = `energy-btn rounded-full px-3 py-1 ${active ? 'btn-primary' : ''}`;
+      });
+
+      document.getElementById('subjectsGrid').innerHTML = state.subjects.map(sub => `
+        <div class="surface-card rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-condensed text-base font-bold uppercase">${sub.name}</div>
+              <div class="mt-0.5 text-[11px]" style="color: var(--text-muted);">
+                Confidence ${sub.confidence}/5 · Syllabus ${sub.syllabus}% · ${sub.minutesToday || 0}m today
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="bumpSubjectConf('${sub.id}')" class="btn-ghost rounded-lg px-2 py-1 font-condensed text-[10px] font-bold uppercase">Conf ↻</button>
+              <button onclick="bumpSubjectSyl('${sub.id}')" class="btn-ghost rounded-lg px-2 py-1 font-condensed text-[10px] font-bold uppercase">+5%</button>
+              ${state.subjects.length > 1 ? `<button onclick="removeSubject('${sub.id}')" class="btn-ghost rounded-lg px-2 py-1 text-[10px]">✕</button>` : ''}
+            </div>
+          </div>
+          <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full" style="background-color: var(--bg-subtle);">
+            <div class="h-full rounded-full" style="width: ${sub.syllabus}%; background-color: var(--accent-highlight);"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.bumpSubjectConf = function(id) {
+      const s = state.subjects.find(x => x.id === id);
+      if (!s) return;
+      s.confidence = (s.confidence % 5) + 1;
+      saveState();
+      renderAiGuide();
+    };
+
+    window.bumpSubjectSyl = function(id) {
+      const s = state.subjects.find(x => x.id === id);
+      if (!s) return;
+      s.syllabus = s.syllabus >= 100 ? 0 : Math.min(100, s.syllabus + 5);
+      saveState();
+      renderAiGuide();
+    };
+
+    window.removeSubject = function(id) {
+      if (state.subjects.length <= 1) return;
+      state.subjects = state.subjects.filter(x => x.id !== id);
+      if (state.selectedSubjectId === id) state.selectedSubjectId = state.subjects[0].id;
+      saveState();
+      renderAll();
+    };
+
+    // =========================================================================
+    // FOCUS VIEW & INSIGHTS RENDERERS
+    // =========================================================================
+    function renderHeroStats() {
+      const score = computeFocusScore();
+      document.getElementById('heroFocusScore').textContent = `${score}%`;
+      document.getElementById('heroStreak').textContent = `${state.streakDays}d`;
+      document.getElementById('heroTimeSaved').textContent = `${state.timeSavedMinutesToday}m`;
+    }
+
+    function renderFocusView() {
+      renderHeroStats();
+      const sub = getSelectedSubject();
+      document.getElementById('focusSubjectName').textContent = sub ? sub.name : 'Study';
+      document.getElementById('mainTimerDisplay').textContent = formatMMSS(remainingSec);
+      updateTimerRing();
+
+      const badge = document.getElementById('liveLockBadge');
+      const standby = document.getElementById('focusStandbyControls');
+      const durBar = document.getElementById('standbyDurationBar');
+      const active = document.getElementById('focusActiveControls');
+      const caption = document.getElementById('focusStatusCaption');
+
+      if (isLocked) {
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+        document.getElementById('liveLockBadgeText').textContent = isPaused ? 'PAUSED' : 'SHIELD ON';
+        standby.classList.add('hidden');
+        durBar.classList.add('hidden');
+        active.classList.remove('hidden');
+        active.classList.add('flex');
+        document.getElementById('pauseResumeBtn').textContent = isPaused ? 'Resume' : 'Pause';
+        caption.textContent = isPaused ? 'Shield paused.' : 'Shield active · Stay in the zone.';
+
+        const allowed = state.selectedAllowedApps.length ? state.selectedAllowedApps : ['In-App Lectures'];
+        document.getElementById('activeAllowedAppsBar').innerHTML = allowed.map(app => `
+          <button onclick="activateAllowedAppPass('${app.replace(/'/g, "\\'")}')" class="btn-ghost rounded-full px-3 py-1 text-[11px] font-medium">
+            ${app}
+          </button>
+        `).join('');
+
+        const blocked = state.selectedBlockedApps.length ? state.selectedBlockedApps : ['Instagram Reels', 'Snapchat'];
+        document.getElementById('activeBlockedAppsBar').innerHTML = blocked.map(app => `
+          <button onclick="triggerBlockedAppImpulse('${app.replace(/'/g, "\\'")}')" class="surface-subtle rounded-full px-3 py-1 text-[11px] font-medium" style="color: var(--text-muted);">
+            🔒 ${app}
+          </button>
+        `).join('');
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('inline-flex');
+        standby.classList.remove('hidden');
+        durBar.classList.remove('hidden');
+        active.classList.add('hidden');
+        active.classList.remove('flex');
+        caption.textContent = 'Tap Start Focus to configure your Regain Shield';
+      }
+    }
+
+    function renderInsights() {
+      const score = computeFocusScore();
+      document.getElementById('statFocusedTime').textContent = formatHM(state.focusedSecondsToday);
+      document.getElementById('statBlockedTotal').textContent = state.blockedAttemptsToday;
+      document.getElementById('statMobileTouch').textContent = state.mobileTouchCaughtToday;
+      document.getElementById('statFocusScore').textContent = `${score}%`;
+      document.getElementById('statTimeSaved').textContent = `${state.timeSavedMinutesToday}m`;
+
+      const maxM = Math.max(30, ...state.subjects.map(s => s.minutesToday || 0));
+      document.getElementById('insightsSubjectBars').innerHTML = state.subjects.map(s => {
+        const m = s.minutesToday || 0;
+        const pct = Math.round((m / maxM) * 100);
+        return `
+          <div>
+            <div class="mb-1 flex justify-between text-xs">
+              <span class="font-medium">${s.name}</span>
+              <span class="tabular-nums" style="color: var(--text-muted);">${m}m</span>
+            </div>
+            <div class="h-1.5 w-full overflow-hidden rounded-full" style="background-color: var(--bg-subtle);">
+              <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--accent-highlight);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const logList = document.getElementById('insightsLogList');
+      if (!state.logs.length) {
+        logList.innerHTML = `<div style="color: var(--text-muted);">No shield activity logged yet today.</div>`;
+      } else {
+        logList.innerHTML = state.logs.map(l => `
+          <div class="flex items-start gap-2.5 rounded-xl px-3 py-2 surface-subtle">
+            <span class="shrink-0 font-condensed text-[11px] font-semibold uppercase" style="color: var(--text-muted);">${l.time}</span>
+            <span style="color: var(--text-primary);">${l.message}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAll() {
+      applyTheme(false);
+      renderFocusView();
+      renderLectures();
+      renderAiGuide();
+      renderInsights();
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS & INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Navigation (Desktop + Mobile Bottom Bar)
+      document.querySelectorAll('.nav-pill, .mob-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Butter-Smooth Theme Switcher
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'forest' ? 'mint' : 'forest';
+        saveState();
+        applyTheme(true);
+      });
+
+      // Hero Preset Durations
+      document.querySelectorAll('.hero-dur-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDurationMin = parseInt(btn.dataset.dur, 10);
+          document.querySelectorAll('.hero-dur-btn').forEach(b => {
+            const sel = parseInt(b.dataset.dur, 10) === state.selectedDurationMin;
+            b.className = `hero-dur-btn ${sel ? 'btn-primary' : 'btn-ghost'} rounded-full px-3.5 py-1.5 font-condensed text-xs font-semibold uppercase`;
+          });
+          if (!isLocked) {
+            sessionDurationSec = state.selectedDurationMin * 60;
+            remainingSec = sessionDurationSec;
+            renderFocusView();
+          }
+          saveState();
+        });
+      });
+
+      // Focus controls
+      document.getElementById('focusSubjectCycleBtn').addEventListener('click', () => {
+        const idx = state.subjects.findIndex(s => s.id === state.selectedSubjectId);
+        state.selectedSubjectId = state.subjects[(idx + 1) % state.subjects.length].id;
+        saveState();
+        renderFocusView();
+      });
+
+      document.getElementById('focusAiChip').addEventListener('click', () => switchView('ai'));
+      document.getElementById('openStartModalBtn').addEventListener('click', openPreStartModal);
+      document.getElementById('closePreStartModalBtn').addEventListener('click', closePreStartModal);
+      document.getElementById('enterLockdownBtn').addEventListener('click', startLockdownSession);
+
+      document.getElementById('pauseResumeBtn').addEventListener('click', () => {
+        isPaused = !isPaused;
+        renderFocusView();
+      });
+      document.getElementById('openLecturesQuickBtn').addEventListener('click', () => switchView('lectures'));
+      document.getElementById('endSessionBtn').addEventListener('click', endFocusSessionEarly);
+      document.getElementById('returnFromPassBtn').addEventListener('click', returnFromApprovedPass);
+
+      // Modal custom app & mode
+      document.getElementById('addCustomAppBtn').addEventListener('click', () => {
+        const inp = document.getElementById('customAppInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!state.customApps.includes(val)) state.customApps.push(val);
+        if (!state.selectedAllowedApps.includes(val)) state.selectedAllowedApps.push(val);
+        inp.value = '';
+        saveState();
+        renderModalApps();
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.protectionMode = btn.dataset.mode;
+          saveState();
+          updateModeButtons();
+        });
+      });
+
+      // Shield Intervention Controls
+      document.getElementById('resistUrgeBtn').addEventListener('click', () => resolveIntervention(true));
+      const holdBtn = document.getElementById('holdToUnlockBtn');
+      holdBtn.addEventListener('mousedown', startHoldUnlock);
+      holdBtn.addEventListener('mouseup', cancelHoldUnlock);
+      holdBtn.addEventListener('mouseleave', cancelHoldUnlock);
+      holdBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHoldUnlock(); }, { passive: false });
+      holdBtn.addEventListener('touchend', cancelHoldUnlock);
+
+      // Lectures
+      document.getElementById('addVideoForm').addEventListener('submit', handleAddYouTubeVideo);
+      document.getElementById('toggleVideoCompleteBtn').addEventListener('click', toggleCurrentVideoComplete);
+      document.getElementById('lectureNotesInput').addEventListener('input', (e) => {
+        const vid = state.videos.find(v => v.id === state.currentVideoId);
+        if (vid) {
+          vid.notes = e.target.value;
+          saveState();
+        }
+      });
+      document.querySelectorAll('.vfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.videoFilter = btn.dataset.vfilter;
+          saveState();
+          renderLectures();
+        });
+      });
+
+      // AI Coach
+      document.querySelectorAll('.energy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.energyLevel = btn.dataset.energy;
+          saveState();
+          renderAiGuide();
+        });
+      });
+      document.getElementById('aiStartFocusBtn').addEventListener('click', (e) => {
+        const subId = e.currentTarget.dataset.subId;
+        if (subId) state.selectedSubjectId = subId;
+        saveState();
+        renderFocusView();
+        switchView('focus');
+      });
+      document.getElementById('aiNextAltBtn').addEventListener('click', () => {
+        state.aiAltIndex = (state.aiAltIndex || 0) + 1;
+        renderAiGuide();
+      });
+
+      document.querySelectorAll('.qa-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('aiQaInput').value = chip.textContent;
+          document.getElementById('aiQaForm').dispatchEvent(new Event('submit'));
+        });
+      });
+      document.getElementById('aiQaForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('aiQaInput').value.trim();
+        if (!q) return;
+        const replyEl = document.getElementById('aiQaReply');
+        replyEl.textContent = answerCoachQuestion(q);
+        replyEl.classList.remove('hidden');
+      });
+
+      document.getElementById('toggleAddSubFormBtn').addEventListener('click', () => {
+        document.getElementById('addSubjectForm').classList.toggle('hidden');
+      });
+      document.getElementById('cancelSubFormBtn').addEventListener('click', () => {
+        document.getElementById('addSubjectForm').classList.add('hidden');
+      });
+      document.getElementById('addSubjectForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('subNameInput').value.trim();
+        const confidence = parseInt(document.getElementById('subConfInput').value, 10) || 3;
+        const syllabus = Math.max(0, Math.min(100, parseInt(document.getElementById('subSylInput').value, 10) || 0));
+        if (!name) return;
+        state.subjects.push({
+          id: 'sub-' + Date.now(),
+          name,
+          confidence,
+          syllabus,
+          minutesToday: 0,
+          lastStudied: Date.now() - 86400000 * 2
+        });
+        e.target.reset();
+        document.getElementById('addSubjectForm').classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast(`Added ${name}.`);
+      });
+
+      // Insights Reset
+      document.getElementById('resetTodayBtn').addEventListener('click', () => {
+        state.focusedSecondsToday = 0;
+        state.sessionsCompletedToday = 0;
+        state.blockedAttemptsToday = 0;
+        state.mobileTouchCaughtToday = 0;
+        state.timeSavedMinutesToday = 0;
+        state.logs = [];
+        state.subjects.forEach(s => { s.minutesToday = 0; });
+        saveState();
+        renderAll();
+        showToast('Insights reset.');
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
