@@ -1285,6 +1285,8 @@
     // Desktop shortcut & trackpad interception
     window.addEventListener('keydown', (e) => {
       if (!isLocked || isPaused || approvedPassApp) return;
+      // Guard against synthetic keydown events (e.g., browser autofill or IME) where e.key is undefined
+      if (!e || typeof e.key !== 'string') return;
       const key = e.key.toLowerCase();
       const blockedCtrl = (e.ctrlKey || e.metaKey) && ['t', 'w', 'n', 'r', 'l', 'tab'].includes(key);
       const blockedFn = ['f5', 'f11', 'escape'].includes(key);
@@ -1293,7 +1295,7 @@
       if (blockedCtrl || blockedFn || blockedAlt) {
         e.preventDefault();
         e.stopPropagation();
-        triggerShieldIntervention(`Shortcut Attempt (${e.key.toUpperCase()}) blocked during focus.`, {
+        triggerShieldIntervention(`Shortcut Attempt (${key.toUpperCase()}) blocked during focus.`, {
           tag: 'SHORTCUT INTERCEPTED'
         });
       }
